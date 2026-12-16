@@ -7,7 +7,56 @@
     <title>Books</title>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <main class="main">
+        <section class="intro">
+          <h1 class="intro__title">Discover Your Next Great Read</h1>
+
+          <p class="intro__tagline">
+            Search millions of books, build your personal library, and never
+            lose track of what to read next.
+          </p>
+        </section>
+
+        <form class="books-search-form">
+          <input
+            class="books-search-form__input"
+            type="text"
+            id="books-query"
+            name="books-query"
+            placeholder="Search for books by title or author..."
+          />
+
+          <button class="books-search-form__btn" type="submit">Search</button>
+        </form>
+
+        <section class="books">
+          <div class="books__cards"></div>
+
+          <aside class="favs">
+            <div class="favs__head">
+              <div class="favs__icon"></div>
+
+              <div class="favs__text">
+                <h2 class="favs__title">Favorities</h2>
+                <p class="favs__tagline">3 books saved</p>
+              </div>
+            </div>
+
+            <ul class="favs__list"></ul>
+          </aside>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <p class="footer__text">
+          Powered by
+          <a class="footer__link" href="https://openlibrary.org"
+            >Open Library</a
+          >
+        </p>
+      </footer>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
