@@ -1,11 +1,12 @@
 import { appendPagination } from "@scripts/pagination";
 import { callAPI, callAPIDebounced } from "@scripts/utils";
+import { getFavoriteBooks, toggleFavoriteBook } from "@scripts/favorites";
 import heart from "@assets/heart.svg?raw";
 import coverPlaceholderImg from "@assets/cover_placeholder.jpg";
 
 const BOOKS_URL = "https://openlibrary.org/search.json";
 const COVER_URL = "https://covers.openlibrary.org/b/id/#COVER_I-M.jpg";
-const BOOK_FIELDS = "title,author_name,first_publish_year,cover_i";
+const BOOK_FIELDS = "key,title,author_name,first_publish_year,cover_i";
 const BOOKS_PER_PAGE = 20;
 
 const booksCardsElem = document.querySelector(".books__cards");
@@ -46,59 +47,6 @@ function initBooksCatalog() {
   };
 
   fetchBooks(trendingBooksParams);
-
-  // fetch(
-  //   "https://openlibrary.org/search.json?q=harry%20potter&limit=10&fields=author_name,cover_i,title,first_publish_year",
-  // )
-  //   .then((resp) => resp.json())
-  //   .then((json) => {
-  //     const booksCards = document.querySelector(".books__cards");
-  //     const booksFavorites = document.querySelector(".favs__list");
-
-  //     json.docs.forEach((b, idx) => {
-  //       if (idx < 3) {
-  //         booksFavorites.insertAdjacentHTML(
-  //           "beforeend",
-  //           `
-  //             <li class="fav">
-  //               <img class="fav__img" src="https://covers.openlibrary.org/b/id/${b.cover_i}-M.jpg" alt="Cover of ${b.title}"/>
-
-  //               <div class="fav__text">
-  //                 <p class="fav__title">${b.title}</p>
-  //                 <p class="fav__author">${b.author_name}</p>
-  //                 <p class="fav__year">
-  //                   <time datetime="${b.first_publish_year}">${b.first_publish_year}</time>
-  //                 </p>
-  //               </div>
-
-  //               <div class="fav__icon">${heart}</div>
-  //             </li>
-  //           `,
-  //         );
-  //       }
-  //       booksCards.insertAdjacentHTML(
-  //         "beforeend",
-  //         `
-  //           <article class="card">
-  //             <button type="button" class="card__fav-btn">${heart}</button>
-  //             <img class="card__img" src="https://covers.openlibrary.org/b/id/${b.cover_i}-M.jpg" alt="Cover of ${b.title}"/>
-
-  //             <div class="card__info">
-  //               <h3 class="card__title">
-  //                 <cite>${b.title}</cite>
-  //               </h3>
-
-  //               <p class="card__author">${b.author_name}</p>
-
-  //               <p class="card__year">
-  //                 <time datetime="${b.first_publish_year}">${b.first_publish_year}</time>
-  //               </p>
-  //             </div>
-  //           </article>
-  //         `,
-  //       );
-  //     });
-  //   });
 }
 
 function fetchBooks(params) {
@@ -125,40 +73,44 @@ function fetchBooksDebounced(params) {
 }
 
 function populateBooks(books) {
+  const favBooks = getFavoriteBooks();
+
   booksCardsElem.innerHTML = "";
 
   books.forEach((b) => {
-    booksCardsElem.insertAdjacentHTML(
-      "beforeend",
-      `
-        <article class="card">
-          <button class="card__fav-btn" type="button">${heart}</button>
+    const cardElem = document.createElement("article");
+    cardElem.dataset.key = b.key;
+    cardElem.classList.add("card");
+    cardElem.classList.toggle("card--favorite", favBooks.includes(b.key));
 
-          <div class="card__img-wrapper">
-            <img class="card__img" src="${coverPlaceholderImg}" alt="Cover of ${b.title}"/>
-          </div>
-          
-          <div class="card__info">
-            <h3 class="card__title">
-              <cite>${b.title}</cite>
-            </h3>
+    cardElem.innerHTML = `
+      <button class="card__fav-btn" type="button">${heart}</button>
 
-            <p class="card__author">${b.author_name}</p>
-            
-            <p class="card__year">
-              <time datetime="${b.first_publish_year}">${b.first_publish_year}</time>
-            </p>
-          </div>
-        </article>
-      `,
-    );
+      <div class="card__img-wrapper">
+        <img class="card__img" src="${coverPlaceholderImg}" alt="Cover of ${b.title}"/>
+      </div>
+      
+      <div class="card__info">
+        <h3 class="card__title">
+          <cite>${b.title}</cite>
+        </h3>
+
+        <p class="card__author">${b.author_name}</p>
+        
+        <p class="card__year">
+          <time datetime="${b.first_publish_year}">${b.first_publish_year}</time>
+        </p>
+      </div>`;
 
     if (b.cover_i) {
-      fetchCover(
-        b.cover_i,
-        booksCardsElem.lastElementChild.querySelector(".card__img"),
-      );
+      fetchCover(b.cover_i, cardElem.querySelector(".card__img"));
     }
+
+    cardElem
+      .querySelector(".card__fav-btn")
+      .addEventListener("click", () => toggleFavoriteElem(cardElem, b));
+
+    booksCardsElem.append(cardElem);
   });
 }
 
@@ -192,6 +144,12 @@ function fetchCover(coverI, coverElem) {
     },
     true,
   );
+}
+
+function toggleFavoriteElem(cardElem, doc) {
+  cardElem.classList.toggle("card--favorite");
+
+  toggleFavoriteBook(cardElem, doc);
 }
 
 export { BOOKS_PER_PAGE };
