@@ -1,6 +1,6 @@
-import "./style.css";
-import { initBooksCatalog } from "./books-catalog";
-import book from "./assets/book.svg?raw";
+import "@styles/style.css";
+import { initBooksCatalog } from "@scripts/books-catalog";
+import book from "@assets/book.svg?raw";
 
 document.querySelector("#app").insertAdjacentHTML(
   "afterbegin",
