@@ -1,10 +1,13 @@
 import { appendPagination } from "@scripts/pagination";
 import { callAPI, callAPIDebounced } from "@scripts/utils";
 import { getFavoriteBooks, toggleFavoriteBook } from "@scripts/favorites";
+import { initTheme } from "@scripts/theme";
 import coverPlaceholderImg from "@assets/cover_placeholder.jpg";
+
 import heart from "@assets/heart.svg?raw";
 import book from "@assets/book.svg?raw";
 import search from "@assets/search.svg?raw";
+import circle from "@assets/circle.svg?raw";
 
 const BOOKS_URL = "https://openlibrary.org/search.json";
 const COVER_URL = "https://covers.openlibrary.org/b/id/#COVER_I-M.jpg";
@@ -16,6 +19,7 @@ const booksContentElem = document.querySelector(".books__content");
 
 function initBooksCatalog() {
   insertIcons();
+  initTheme();
 
   const booksSearchFormElem = document.querySelector(".books-search-form");
   const booksSearchInputElem = document.querySelector(
@@ -161,6 +165,7 @@ function insertIcons() {
   document.querySelector(".brand__logo").innerHTML = book;
   document.querySelector(".favs__icon").innerHTML = heart;
   document.querySelector(".books-search-form__icon").innerHTML = search;
+  document.querySelector(".theme-toggler").innerHTML = circle;
 }
 
 export { BOOKS_PER_PAGE };

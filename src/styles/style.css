@@ -26,6 +26,17 @@
 
 .header__content {
   padding: var(--space-4);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.theme-toggler {
+  width: 2.6rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--border);
+  background-color: var(--secondary);
+  padding: var(--space-1);
 }
 
 .brand {

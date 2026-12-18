@@ -15,7 +15,7 @@
   border-color: var(--border);
   padding: var(--space-3) var(--space-5);
   background-color: var(--card);
-  transition: var(--trans-fast);
+  transition: border var(--trans-fast);
 
   &:hover {
     border-color: var(--border-hover);

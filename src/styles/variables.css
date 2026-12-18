@@ -50,4 +50,22 @@
   --breakpoint-md: 768px;
   --breakpoint-lg: 992px;
   --breakpoint-xl: 1200px;
+
+  &.dark {
+    --title: #f3efe9;
+    --text: #b8afa4;
+    --text-info: #857c72;
+
+    --border: #3a342e;
+    --border-hover: #524940;
+
+    --background: #171513;
+    --card: #211e1b;
+    --secondary: #2a2622;
+
+    --shadow: 0, 0, 0;
+    --favorite: #1c2e26;
+
+    --loader: rgba(23, 21, 19, 0.75);
+  }
 }
