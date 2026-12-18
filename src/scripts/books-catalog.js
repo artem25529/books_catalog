@@ -1,19 +1,21 @@
 import { appendPagination } from "@scripts/pagination";
 import { callAPI, callAPIDebounced } from "@scripts/utils";
 import { getFavoriteBooks, toggleFavoriteBook } from "@scripts/favorites";
-import heart from "@assets/heart.svg?raw";
 import coverPlaceholderImg from "@assets/cover_placeholder.jpg";
+import heart from "@assets/heart.svg?raw";
+import book from "@assets/book.svg?raw";
+import search from "@assets/search.svg?raw";
 
 const BOOKS_URL = "https://openlibrary.org/search.json";
 const COVER_URL = "https://covers.openlibrary.org/b/id/#COVER_I-M.jpg";
 const BOOK_FIELDS = "key,title,author_name,first_publish_year,cover_i";
-const BOOKS_PER_PAGE = 20;
+const BOOKS_PER_PAGE = 10;
 
 const booksCardsElem = document.querySelector(".books__cards");
 const booksContentElem = document.querySelector(".books__content");
 
 function initBooksCatalog() {
-  document.querySelector(".favs__icon").insertAdjacentHTML("afterbegin", heart);
+  insertIcons();
 
   const booksSearchFormElem = document.querySelector(".books-search-form");
   const booksSearchInputElem = document.querySelector(
@@ -91,13 +93,13 @@ function populateBooks(books) {
       </div>
       
       <div class="card__info">
-        <h3 class="card__title">
+        <h3 class="card__title overflow-ellipsis">
           <cite>${b.title}</cite>
         </h3>
 
-        <p class="card__author">${b.author_name}</p>
+        <p class="card__author overflow-ellipsis">${b.author_name}</p>
         
-        <p class="card__year">
+        <p class="card__year overflow-ellipsis">
           <time datetime="${b.first_publish_year}">${b.first_publish_year}</time>
         </p>
       </div>`;
@@ -150,6 +152,12 @@ function toggleFavoriteElem(cardElem, doc) {
   cardElem.classList.toggle("card--favorite");
 
   toggleFavoriteBook(cardElem, doc);
+}
+
+function insertIcons() {
+  document.querySelector(".brand__logo").innerHTML = book;
+  document.querySelector(".favs__icon").innerHTML = heart;
+  document.querySelector(".books-search-form__icon").innerHTML = search;
 }
 
 export { BOOKS_PER_PAGE };

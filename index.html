@@ -8,6 +8,19 @@
   </head>
   <body>
     <div id="app">
+      <header class="header">
+        <div class="header__content">
+          <a class="brand" href="/">
+            <div class="brand__logo"></div>
+
+            <div class="brand__text">
+              <p class="brand__title">The Library</p>
+              <p class="brand__tagline">Discover your next favorite book</p>
+            </div>
+          </a>
+        </div>
+      </header>
+
       <main class="main">
         <section class="intro">
           <h1 class="intro__title">Discover Your Next Great Read</h1>
@@ -19,15 +32,21 @@
         </section>
 
         <form class="books-search-form">
-          <input
-            class="books-search-form__input"
-            type="text"
-            id="books-query"
-            name="books-query"
-            placeholder="Search for books by title or author..."
-          />
+          <div class="books-search-form__input-wrapper">
+            <div class="books-search-form__icon"></div>
 
-          <button class="books-search-form__btn" type="submit">Search</button>
+            <input
+              class="books-search-form__input input-primary"
+              type="text"
+              id="books-query"
+              name="books-query"
+              placeholder="Search for books by title or author..."
+            />
+          </div>
+
+          <button class="books-search-form__btn btn-primary" type="submit">
+            Search
+          </button>
         </form>
 
         <section class="books">
@@ -43,7 +62,7 @@
 
               <div class="favs__text">
                 <h2 class="favs__title">Favorities</h2>
-                <p class="favs__tagline">3 books saved</p>
+                <p class="favs__tagline">3 book(s) saved</p>
               </div>
             </div>
 

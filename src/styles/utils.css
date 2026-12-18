@@ -1,3 +1,33 @@
+.btn-primary {
+  border-color: var(--green);
+  background-color: var(--green);
+  padding: var(--space-3) var(--space-5);
+  color: var(--card);
+  transition: var(--trans-fast);
+
+  &:hover {
+    border-color: var(--green-hover);
+    background-color: var(--green-hover);
+  }
+}
+
+.input-primary {
+  border-color: var(--border);
+  padding: var(--space-3) var(--space-5);
+  background-color: var(--card);
+  transition: var(--trans-fast);
+
+  &:hover {
+    border-color: var(--border-hover);
+  }
+}
+
+.overflow-ellipsis {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .loading {
   pointer-events: none;
 
@@ -7,9 +37,7 @@
     inset: 0;
     z-index: 10;
     border-radius: inherit;
-    /* background-color: rgba(255, 255, 255, 0.6); */
-
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: var(--loader);
     animation: pulse 1.2s ease-in-out infinite;
   }
 }
@@ -21,6 +49,6 @@
   }
 
   50% {
-    opacity: 0.85;
+    opacity: 0.8;
   }
 }
