@@ -2,6 +2,8 @@
 
 A responsive book catalog web application built with Vanilla JavaScript, HTML, CSS, and Vite, powered by the [Open Library API](https://openlibrary.org).
 
+App deployed with Netlify and available using this (link)[https://preeminent-youtiao-8e9965.netlify.app/].
+
 ## [Task](https://drive.google.com/file/d/1RBRcuH-_oAvtjem5Xs0c4NXZ8I38aYyH/view)
 
 ## Getting Started
