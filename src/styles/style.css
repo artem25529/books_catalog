@@ -170,6 +170,8 @@ main {
   border: 1px solid var(--border);
   border-radius: var(--space-3);
   background-color: var(--card);
+  display: flex;
+  flex-direction: column;
 }
 
 .favs__head {
@@ -201,6 +203,8 @@ main {
 
 .favs__list {
   padding: var(--space-4);
+  flex: 1;
+  position: relative;
 }
 
 .fav {
@@ -229,6 +233,8 @@ main {
 
 .fav__icon {
   margin-left: auto;
+  border: none;
+  background: none;
 
   path {
     fill: var(--red);

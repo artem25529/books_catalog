@@ -1,8 +1,10 @@
 import heart from "@assets/heart.svg?raw";
+import coverPlaceholderImg from "@assets/cover_placeholder.jpg";
 
 const FAVORITE_BOOKS_KEY = "fav-books";
 
 const favBooksListElem = document.querySelector(".favs__list");
+const booksCardsElem = document.querySelector(".books__cards");
 
 function getFavoriteBooks() {
   const favoriteBooksStr = localStorage.getItem(FAVORITE_BOOKS_KEY);
@@ -18,8 +20,29 @@ function toggleFavoriteBook(cardElem, doc) {
   if (favBookElem) {
     favBookElem.remove();
   } else {
-    favBooksListElem.append(createFavBookElem(cardElem, doc));
+    const favBookElem = createFavBookElem(cardElem, doc);
+
+    favBookElem
+      .querySelector(".fav__icon")
+      .addEventListener("click", () =>
+        toggleFavoriteBookInFavSection(favBookElem),
+      );
+
+    favBooksListElem.append(favBookElem);
   }
+}
+
+function toggleFavoriteBookInFavSection(favElem) {
+  const key = favElem.dataset.key;
+  toggleKey(key);
+
+  const favBookElem = booksCardsElem.querySelector(`[data-key="${key}"]`);
+
+  if (favBookElem) {
+    favBookElem.classList.remove("card--favorite");
+  }
+
+  favElem.remove();
 }
 
 function toggleKey(key) {
@@ -40,7 +63,9 @@ function createFavBookElem(cardElem, doc) {
   favBookElem.dataset.key = doc.key;
   favBookElem.classList.add("fav");
 
-  const coverSrc = cardElem.querySelector(".card__img").src;
+  const coverSrc = cardElem
+    ? cardElem.querySelector(".card__img").src
+    : coverPlaceholderImg;
 
   favBookElem.innerHTML = `
     <img class="fav__img" src="${coverSrc}" alt="Cover of ${doc.title}"/>
@@ -53,9 +78,14 @@ function createFavBookElem(cardElem, doc) {
       </p>
     </div>
 
-    <div class="fav__icon">${heart}</div>`;
+    <button class="fav__icon" type="button">${heart}</button>`;
 
   return favBookElem;
 }
 
-export { getFavoriteBooks, toggleFavoriteBook };
+export {
+  getFavoriteBooks,
+  toggleFavoriteBook,
+  createFavBookElem,
+  toggleFavoriteBookInFavSection,
+};

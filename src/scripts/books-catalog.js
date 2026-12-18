@@ -1,6 +1,11 @@
 import { appendPagination } from "@scripts/pagination";
 import { callAPI, callAPIDebounced } from "@scripts/utils";
-import { getFavoriteBooks, toggleFavoriteBook } from "@scripts/favorites";
+import {
+  getFavoriteBooks,
+  toggleFavoriteBook,
+  createFavBookElem,
+  toggleFavoriteBookInFavSection,
+} from "@scripts/favorites";
 import { initTheme } from "@scripts/theme";
 import coverPlaceholderImg from "@assets/cover_placeholder.jpg";
 
@@ -16,6 +21,7 @@ const BOOKS_PER_PAGE = 10;
 
 const booksCardsElem = document.querySelector(".books__cards");
 const booksContentElem = document.querySelector(".books__content");
+const favBooksListElem = document.querySelector(".favs__list");
 
 function initBooksCatalog() {
   insertIcons();
@@ -55,15 +61,34 @@ function initBooksCatalog() {
   };
 
   fetchBooks(trendingBooksParams);
+
+  const favBooks = getFavoriteBooks();
+
+  if (favBooks.length) {
+    const favBooksParams = {
+      q: `key:(${favBooks.join(" OR ")})`,
+      fields: BOOK_FIELDS,
+    };
+
+    fetchBooks(favBooksParams, true);
+  }
 }
 
-function fetchBooks(params) {
+function fetchBooks(params, isFav = false) {
   callAPI(BOOKS_URL, params, {
-    onLoading: (isLoading) =>
-      booksContentElem.classList.toggle("loading", isLoading),
+    onLoading: (isLoading) => {
+      if (isFav) {
+        favBooksListElem.classList.toggle("loading", isLoading);
+      } else {
+        booksContentElem.classList.toggle("loading", isLoading);
+      }
+    },
     onData: (data) => {
-      populateBooks(data.docs);
-      appendPagination(data, params);
+      populateBooks(data.docs, isFav);
+
+      if (!isFav) {
+        appendPagination(data, params);
+      }
     },
     onError: (err) => console.error("Error occured", err),
   });
@@ -81,61 +106,70 @@ function fetchBooksDebounced() {
   });
 }
 
-function populateBooks(books) {
-  const favBooks = getFavoriteBooks();
+function populateBooks(books, isFav = false) {
+  if (isFav) {
+    books.forEach((b) => {
+      const favBookElem = createFavBookElem(null, b);
 
-  booksCardsElem.innerHTML = "";
+      if (b.cover_i) {
+        fetchCover(b.cover_i, favBookElem.querySelector(".fav__img"));
+      }
 
-  books.forEach((b) => {
-    const cardElem = document.createElement("article");
-    cardElem.dataset.key = b.key;
-    cardElem.classList.add("card");
-    cardElem.classList.toggle("card--favorite", favBooks.includes(b.key));
+      favBookElem
+        .querySelector(".fav__icon")
+        .addEventListener("click", () =>
+          toggleFavoriteBookInFavSection(favBookElem),
+        );
 
-    cardElem.innerHTML = `
-      <button class="card__fav-btn" type="button">${heart}</button>
+      favBooksListElem.append(favBookElem);
+    });
+  } else {
+    booksCardsElem.innerHTML = "";
 
-      <div class="card__img-wrapper">
-        <img class="card__img" src="${coverPlaceholderImg}" alt="Cover of ${b.title}"/>
-      </div>
-      
-      <div class="card__info">
-        <h3 class="card__title overflow-ellipsis">
-          <cite>${b.title}</cite>
-        </h3>
+    books.forEach((b) => {
+      const cardElem = createBookCardElem(b);
 
-        <p class="card__author overflow-ellipsis">${b.author_name}</p>
-        
-        <p class="card__year overflow-ellipsis">
-          <time datetime="${b.first_publish_year}">${b.first_publish_year}</time>
-        </p>
-      </div>`;
+      if (b.cover_i) {
+        fetchCover(b.cover_i, cardElem.querySelector(".card__img"));
+      }
 
-    if (b.cover_i) {
-      fetchCover(b.cover_i, cardElem.querySelector(".card__img"));
-    }
+      cardElem
+        .querySelector(".card__fav-btn")
+        .addEventListener("click", () => toggleFavoriteElem(cardElem, b));
 
-    cardElem
-      .querySelector(".card__fav-btn")
-      .addEventListener("click", () => toggleFavoriteElem(cardElem, b));
-
-    booksCardsElem.append(cardElem);
-  });
+      booksCardsElem.append(cardElem);
+    });
+  }
 }
 
-function onBooksLoading(isLoading) {
-  const booksLoaderElem = booksContentElem.querySelector(".books__loader");
+function createBookCardElem(b) {
+  const favBooks = getFavoriteBooks();
 
-  if (isLoading) {
-    if (!booksLoaderElem) {
-      booksContentElem.insertAdjacentHTML(
-        "beforeend",
-        '<div class="books__loader"></div>',
-      );
-    }
-  } else {
-    booksLoaderElem?.remove?.();
-  }
+  const cardElem = document.createElement("article");
+  cardElem.dataset.key = b.key;
+  cardElem.classList.add("card");
+  cardElem.classList.toggle("card--favorite", favBooks.includes(b.key));
+
+  cardElem.innerHTML = `
+    <button class="card__fav-btn" type="button">${heart}</button>
+
+    <div class="card__img-wrapper">
+      <img class="card__img" src="${coverPlaceholderImg}" alt="Cover of ${b.title}"/>
+    </div>
+    
+    <div class="card__info">
+      <h3 class="card__title overflow-ellipsis">
+        <cite>${b.title}</cite>
+      </h3>
+
+      <p class="card__author overflow-ellipsis">${b.author_name}</p>
+      
+      <p class="card__year overflow-ellipsis">
+        <time datetime="${b.first_publish_year}">${b.first_publish_year}</time>
+      </p>
+    </div>`;
+
+  return cardElem;
 }
 
 function fetchCover(coverI, coverElem) {
