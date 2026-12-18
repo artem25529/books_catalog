@@ -22,12 +22,14 @@ function initBooksCatalog() {
     ".books-search-form__input",
   );
 
+  const debouncedSearchHandler = fetchBooksDebounced();
+
   booksSearchInputElem.addEventListener("input", (e) => {
     const query = e.target.value.trim();
 
     if (!query) return;
 
-    fetchBooksDebounced({ q: query });
+    debouncedSearchHandler({ q: query, limit: BOOKS_PER_PAGE, page: 1 });
   });
 
   booksSearchFormElem.addEventListener("submit", (e) => {
@@ -63,10 +65,11 @@ function fetchBooks(params) {
   });
 }
 
-function fetchBooksDebounced(params) {
-  callAPIDebounced(BOOKS_URL, params, {
-    onLoading: onBooksLoading,
-    onData: (data) => {
+function fetchBooksDebounced() {
+  return callAPIDebounced(BOOKS_URL, {
+    onLoading: (isLoading) =>
+      booksContentElem.classList.toggle("loading", isLoading),
+    onData: (data, params) => {
       populateBooks(data.docs);
       appendPagination(data, params);
     },

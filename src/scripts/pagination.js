@@ -7,6 +7,8 @@ const paginationContainer = document.querySelector(".pagination");
 function appendPagination(data, params) {
   paginationContainer.innerHTML = "";
 
+  console.log("pagination", params.page);
+
   if (data.numFound > BOOKS_PER_PAGE) {
     createPageNumbers(data.numFound, params.page).forEach((p) => {
       if (typeof p === "number") {
@@ -41,7 +43,10 @@ function appendPagination(data, params) {
 }
 
 function createPageNumbers(numFound, currPage) {
-  const pagesAmount = Math.ceil(numFound / BOOKS_PER_PAGE);
+  const total = Number(numFound) || 0;
+  const current = Number(currPage) || 1;
+
+  const pagesAmount = Math.ceil(total / BOOKS_PER_PAGE);
   if (pagesAmount <= 0) return [];
 
   if (pagesAmount <= LINKS_MAX) {
@@ -49,14 +54,15 @@ function createPageNumbers(numFound, currPage) {
   }
 
   const step = Math.floor((LINKS_MAX - 4) / 2);
-  let start = Math.max(2, currPage - step);
-  let end = Math.min(pagesAmount - 1, currPage + step);
+  let start = Math.max(2, current - step);
+  let end = Math.min(pagesAmount - 1, current + step);
 
-  const targetWindowSize = LINKS_MAX - 4;
-  if (currPage - step < 2) {
-    end = Math.min(pagesAmount - 1, 1 + targetWindowSize);
-  } else if (currPage + step > pagesAmount - 1) {
-    start = Math.max(2, pagesAmount - targetWindowSize);
+  if (current - step <= 2) {
+    start = 2;
+    end = LINKS_MAX - 2;
+  } else if (current + step >= pagesAmount - 1) {
+    start = pagesAmount - (LINKS_MAX - 3);
+    end = pagesAmount - 1;
   }
 
   const pages = [1];

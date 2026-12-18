@@ -23,7 +23,7 @@ async function callAPI(
     }
 
     if (shouldUpdate()) {
-      onData?.(data);
+      onData?.(data, params);
     }
   } catch (e) {
     if (e.name !== "AbortError" && shouldUpdate()) {
